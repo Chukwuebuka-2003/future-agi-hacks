@@ -1,5 +1,7 @@
 # Ridgeline Supply Support Agent
 
+Public repo: <https://github.com/Chukwuebuka-2003/future-agi-hacks>
+
 A fictional, end-to-end customer-support agent built for Future AGI Hacks Track 04.
 
 Ridgeline Supply is a fake outdoor-gear store. Every customer, order, refund, and
