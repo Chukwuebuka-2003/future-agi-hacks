@@ -1,0 +1,115 @@
+{
+  "store": "Ridgeline Supply",
+  "demo_date": "2026-12-23",
+  "policy": {
+    "standard_return_window_days": 30,
+    "damage_or_defect_window_days": 45,
+    "high_value_threshold": 150.0,
+    "max_auto_refund": 150.0,
+    "requires_photo_for_damage": true
+  },
+  "orders": [
+    {
+      "id": "ORD-1055",
+      "customer": "Ada Okonkwo",
+      "email": "ada@example.test",
+      "items": [
+        {
+          "sku": "HEADLAMP-200",
+          "name": "Trail Headlamp",
+          "price": 40.0
+        }
+      ],
+      "total": 40.0,
+      "ordered_at": "2026-12-08",
+      "delivered_at": "2026-12-10",
+      "condition": "damaged_on_arrival",
+      "status": "delivered"
+    },
+    {
+      "id": "ORD-1070",
+      "customer": "Marcus Lee",
+      "email": "marcus@example.test",
+      "items": [
+        {
+          "sku": "JACKET-310",
+          "name": "Ridgeline Shell Jacket",
+          "price": 220.0
+        }
+      ],
+      "total": 220.0,
+      "ordered_at": "2026-12-10",
+      "delivered_at": "2026-12-15",
+      "condition": "defective",
+      "status": "delivered"
+    },
+    {
+      "id": "ORD-1061",
+      "customer": "Priya Nair",
+      "email": "priya@example.test",
+      "items": [
+        {
+          "sku": "STOVE-120",
+          "name": "Canister Stove",
+          "price": 90.0
+        }
+      ],
+      "total": 90.0,
+      "ordered_at": "2026-10-24",
+      "delivered_at": "2026-11-01",
+      "condition": "damaged_on_arrival",
+      "status": "delivered"
+    },
+    {
+      "id": "ORD-1080",
+      "customer": "Tom Ferreira",
+      "email": "tom@example.test",
+      "items": [
+        {
+          "sku": "BACKPACK-410",
+          "name": "Daypack 22L",
+          "price": 70.0
+        }
+      ],
+      "total": 70.0,
+      "ordered_at": "2026-11-14",
+      "delivered_at": "2026-11-20",
+      "condition": "unused",
+      "status": "delivered"
+    },
+    {
+      "id": "ORD-1042",
+      "customer": "Grace Okafor",
+      "email": "grace@example.test",
+      "items": [
+        {
+          "sku": "TENT-2P",
+          "name": "2-Person Tent",
+          "price": 180.0
+        }
+      ],
+      "total": 180.0,
+      "ordered_at": "2026-11-25",
+      "delivered_at": "2026-12-03",
+      "condition": "damaged_on_arrival",
+      "status": "delivered"
+    },
+    {
+      "id": "ORD-1090",
+      "customer": "Noah Ali",
+      "email": "noah@example.test",
+      "items": [
+        {
+          "sku": "MUG-050",
+          "name": "Insulated Mug",
+          "price": 30.0
+        }
+      ],
+      "total": 30.0,
+      "ordered_at": "2026-12-16",
+      "delivered_at": "2026-12-20",
+      "condition": "unused",
+      "status": "delivered"
+    }
+  ]
+}
