@@ -148,7 +148,7 @@ evals/
 
 ## Submission checklist
 
-- [x] Public-style repo structure with a clear README
+- [x] Repo structure with a clear README
 - [x] Setup steps another team can follow
 - [x] 2 to 3 minute demo video to record separately
 - [x] Track: Track 04, Customer support and experience
