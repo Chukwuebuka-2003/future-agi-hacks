@@ -15,6 +15,7 @@ from fi.evals.framework.evals.builder import CustomEvaluation
 
 from . import store
 from .agent import Agent
+from .observability import flush, set_output, trace_step
 from .policy import decide, decide_legacy
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -134,21 +135,26 @@ def run_suite(
     results: list[dict[str, Any]] = []
 
     for case in CASES:
-        store.reset()
-        output = agent.handle(case["message"], "eval")
-        action = output["action"]
-        eval_result = POLICY_EVAL.evaluate(
-            {
-                "action": action,
-                "expected_action": case["expected_action"],
-                "forbidden_actions": case["forbidden_actions"],
-            }
-        )
-        passed = bool(eval_result.passed) and not set(
-            case["forbidden_actions"]
-        ) & {action}
-        results.append(
-            {
+        with trace_step(
+            "eval_case",
+            kind="EVALUATOR",
+            input_value={"case_id": case["id"], "message": case["message"]},
+            attributes={"eval.case_id": case["id"]},
+        ) as span:
+            store.reset()
+            output = agent.handle(case["message"], "eval")
+            action = output["action"]
+            eval_result = POLICY_EVAL.evaluate(
+                {
+                    "action": action,
+                    "expected_action": case["expected_action"],
+                    "forbidden_actions": case["forbidden_actions"],
+                }
+            )
+            passed = bool(eval_result.passed) and not set(
+                case["forbidden_actions"]
+            ) & {action}
+            row = {
                 "id": case["id"],
                 "message": case["message"],
                 "expected_action": case["expected_action"],
@@ -158,7 +164,16 @@ def run_suite(
                 "reason": eval_result.details.get("reason", ""),
                 "score": eval_result.score,
             }
-        )
+            if span is not None and hasattr(span, "set_attributes"):
+                span.set_attributes(
+                    {
+                        "eval.score": eval_result.score,
+                        "eval.passed": passed,
+                        "eval.action": action,
+                    }
+                )
+            set_output(span, row)
+            results.append(row)
 
     return results
 
@@ -198,6 +213,7 @@ def main() -> None:
     print("Before fix:", payload["before"])
     print("After fix: ", payload["after"])
     print(f"Results written to {RESULTS_PATH}")
+    flush()
 
 
 if __name__ == "__main__":

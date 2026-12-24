@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
@@ -13,12 +14,21 @@ from pydantic import BaseModel
 from . import store
 from .agent import Agent
 from .evals import run_suite
+from .observability import flush, set_output, setup_tracing, status, trace_step
 from .policy import decide
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
 
-app = FastAPI(title="Ridgeline Supply Support Demo", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    setup_tracing()
+    yield
+    flush()
+
+
+app = FastAPI(title="Ridgeline Supply Support Demo", version="0.1.0", lifespan=lifespan)
 agent = Agent()
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -35,8 +45,8 @@ def index() -> FileResponse:
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "demo": "Ridgeline Supply"}
+def health() -> dict:
+    return {"status": "ok", "demo": "Ridgeline Supply", "integrations": status()}
 
 
 @app.post("/api/chat")
@@ -68,16 +78,19 @@ def reset() -> dict[str, list[dict]]:
 
 @app.get("/api/evals")
 def evals() -> dict:
-    results = run_suite(decide)
-    passed = sum(1 for row in results if row["passed"])
-    return {
-        "summary": {
-            "passed": passed,
-            "total": len(results),
-            "pass_rate": round(passed / len(results), 4),
-        },
-        "cases": results,
-    }
+    with trace_step("eval_suite", kind="EVALUATOR", input_value={"suite": "policy_compliance"}) as span:
+        results = run_suite(decide)
+        passed = sum(1 for row in results if row["passed"])
+        payload = {
+            "summary": {
+                "passed": passed,
+                "total": len(results),
+                "pass_rate": round(passed / len(results), 4),
+            },
+            "cases": results,
+        }
+        set_output(span, payload["summary"])
+        return payload
 
 
 if __name__ == "__main__":
